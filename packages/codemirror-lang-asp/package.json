@@ -50,6 +50,6 @@
   "license": "MIT",
   "clingo": {
     "version": "5.8.2",
-    "tree-sitter-clingo": "v1.0.6"
+    "tree-sitter-clingo": "v1.0.8"
   }
 }

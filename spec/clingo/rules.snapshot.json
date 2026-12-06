@@ -15,6 +15,7 @@
     "_disjunction_element_sep",
     "_fstring_escape",
     "_fstring_fragment",
+    "_invalid",
     "_optimize_tuple",
     "_string_escape",
     "_string_fragment",
@@ -23,12 +24,12 @@
     "_terms_or_projection",
     "_terms_trail",
     "_theory_arguments",
-    "_theory_definitions",
     "_theory_operator",
     "_theory_operator_arity_binary",
     "_theory_operators_sep",
     "_theory_terms_trail",
     "_tuple_pool_n",
+    "_unknown_keyword",
     "abs",
     "aggregate_function",
     "anonymous",
@@ -48,6 +49,8 @@
     "const",
     "const_abs",
     "const_binary_operation",
+    "const_fstring",
+    "const_fstring_field",
     "const_function",
     "const_terms",
     "const_tuple",
@@ -97,7 +100,9 @@
     "optimize_element",
     "optimize_elements",
     "parameters",
+    "parts",
     "program",
+    "program_part",
     "project_atom",
     "project_signature",
     "projection",
@@ -171,6 +176,7 @@
     "#min",
     "#minimise",
     "#minimize",
+    "#parts",
     "#program",
     "#project",
     "#script",
@@ -183,7 +189,6 @@
     "#theory",
     "#true",
     "%",
-    "%*!",
     "&",
     "(",
     ")",
@@ -197,9 +202,6 @@
     "..",
     "/",
     "0",
-    "0b",
-    "0o",
-    "0x",
     ":",
     ":-",
     ":~",
@@ -208,6 +210,7 @@
     "<=",
     "<>",
     "=",
+    "==",
     ">",
     ">=",
     "?",
@@ -239,15 +242,16 @@
   "patterns": [
     "!",
     "#",
+    "#![^\\n\\r]*",
     "#[^e][^#]",
+    "#[a-zA-Z0-9_]+",
     "#e[^n][^#]",
     "#en[^d][^#]",
     "%[^*\\n\\r][^\\n\\r]*",
     "(0|[1-9][0-9]*)",
-    "([0-1]+)",
-    "([0-9A-Fa-f]+)",
-    "([1-7]+)",
-    "([1-9][0-9]*)",
+    "0b[01]+",
+    "0o[0-7]+",
+    "0x[0-9A-Fa-f]+",
     ":",
     ":[/!<=>+*\\\\?&@|:;~\\^\\.]",
     ":[/!<=>+\\-*\\\\?&@|:;~\\^\\.]{2,}",
@@ -256,7 +260,9 @@
     "[.][a-z][A-Za-z0-9_]*",
     "[/!<=>+\\-*\\\\?&@|;~\\^\\.][/!<=>+\\-*\\\\?&@|:;~\\^\\.]+",
     "[/!<=>+\\-*\\\\?&@|~\\^]",
-    "[\\s\\r\\n]*",
+    "[0-9]+",
+    "[1-9][0-9]*",
+    "[1-9][0-9]{0,2}('[0-9]{3})+",
     "[^\"\\\\\\x00]+",
     "[^#]",
     "[^\\n\\x00]?[<>=^]",
@@ -266,8 +272,8 @@
     "[bcdoxXns]",
     "[rs]?",
     "\\[",
-    "\\\\[n\"\\\\]",
-    "\\\\[n\"\\\\]|\\{\\{|\\}\\}",
+    "\\\\([ntr\"\\\\]|u\\{[0-9A-Fa-f]{1,6}\\})",
+    "\\\\([ntr\"\\\\]|u\\{[0-9A-Fa-f]{1,6}\\})|\\{\\{|\\}\\}",
     "\\]"
   ],
   "externals": [
@@ -278,7 +284,10 @@
     "doc_desc",
     "_doc_token_args",
     "_doc_token_paren",
-    "_doc_token_minus"
+    "_doc_token_minus",
+    "_never",
+    "_doc_start",
+    "_doc_ws"
   ],
   "precedences": [
     {
@@ -294,6 +303,12 @@
       "strings": []
     },
     {
+      "rule": "fstring_align",
+      "type": "PREC",
+      "value": 1,
+      "strings": []
+    },
+    {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
       "value": 1,
@@ -304,7 +319,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
-      "value": 1,
+      "value": 2,
       "strings": [
         "?"
       ]
@@ -312,7 +327,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
-      "value": 1,
+      "value": 3,
       "strings": [
         "&"
       ]
@@ -320,7 +335,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
-      "value": 2,
+      "value": 4,
       "strings": [
         "+"
       ]
@@ -328,7 +343,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
-      "value": 2,
+      "value": 4,
       "strings": [
         "-"
       ]
@@ -336,7 +351,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
-      "value": 3,
+      "value": 5,
       "strings": [
         "*"
       ]
@@ -344,7 +359,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
-      "value": 3,
+      "value": 5,
       "strings": [
         "/"
       ]
@@ -352,7 +367,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_LEFT",
-      "value": 3,
+      "value": 5,
       "strings": [
         "\\"
       ]
@@ -360,7 +375,7 @@
     {
       "rule": "const_binary_operation",
       "type": "PREC_RIGHT",
-      "value": 5,
+      "value": 7,
       "strings": [
         "**"
       ]
@@ -368,7 +383,7 @@
     {
       "rule": "const_unary_operation",
       "type": "PREC_LEFT",
-      "value": 4,
+      "value": 6,
       "strings": [
         "-"
       ]
@@ -376,7 +391,7 @@
     {
       "rule": "const_unary_operation",
       "type": "PREC_LEFT",
-      "value": 4,
+      "value": 6,
       "strings": [
         "~"
       ]
@@ -400,7 +415,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_LEFT",
-      "value": 1,
+      "value": 2,
       "strings": [
         "?"
       ]
@@ -408,7 +423,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_LEFT",
-      "value": 1,
+      "value": 3,
       "strings": [
         "&"
       ]
@@ -416,7 +431,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_LEFT",
-      "value": 2,
+      "value": 4,
       "strings": [
         "+"
       ]
@@ -424,7 +439,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_LEFT",
-      "value": 2,
+      "value": 4,
       "strings": [
         "-"
       ]
@@ -432,7 +447,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_LEFT",
-      "value": 3,
+      "value": 5,
       "strings": [
         "*"
       ]
@@ -440,7 +455,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_LEFT",
-      "value": 3,
+      "value": 5,
       "strings": [
         "/"
       ]
@@ -448,7 +463,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_LEFT",
-      "value": 3,
+      "value": 5,
       "strings": [
         "\\"
       ]
@@ -456,7 +471,7 @@
     {
       "rule": "binary_operation",
       "type": "PREC_RIGHT",
-      "value": 5,
+      "value": 7,
       "strings": [
         "**"
       ]
@@ -464,7 +479,7 @@
     {
       "rule": "unary_operation",
       "type": "PREC_LEFT",
-      "value": 4,
+      "value": 6,
       "strings": [
         "-"
       ]
@@ -472,7 +487,7 @@
     {
       "rule": "unary_operation",
       "type": "PREC_LEFT",
-      "value": 4,
+      "value": 6,
       "strings": [
         "~"
       ]
