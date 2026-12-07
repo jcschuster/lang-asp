@@ -1,29 +1,29 @@
 @top SourceFile {
-  Statement*
+  (Statement | invalid)*
 }
 
 DocComment {
-  "%*!" token_2 DocPredicate DocDesc? DocArgs? "*%"
+  docStart docWs? DocPredicate DocDesc? DocArgs? "*%"
 }
 
 Variables {
-  Variable { DocVar } token_3 ("," token_4 Variable { DocVar } token_5)*
+  Variable { DocVar } docWs? ("," docWs? Variable { DocVar } docWs?)*
 }
 
 DocPredicate {
-  Identifier token_6 (docTokenParen token_7 (Variables)? ")" token_8)?
+  Identifier docWs? (docTokenParen docWs? (Variables)? ")" docWs?)?
 }
 
 DocVar {
-  token_9
+  token_2
 }
 
 DocArgs {
-  docTokenArgs token_10 DocArg*
+  docTokenArgs docWs? DocDesc? DocArg*
 }
 
 DocArg {
-  docTokenMinus token_11 Variable { DocVar } token_12 ":" token_13 DocDesc?
+  docTokenMinus docWs? Variable { DocVar } docWs? ":" docWs? DocDesc?
 }
 
 String {
@@ -34,60 +34,68 @@ Fstring {
   "f\"" (StringFragment { fstringFragment } | EscapeSequence { fstringEscape } | FstringField)* "\""
 }
 
+ConstFstring {
+  "f\"" (StringFragment { fstringFragment } | EscapeSequence { fstringEscape } | FstringField { ConstFstringField })* "\""
+}
+
 stringFragment {
-  token_14
+  token_3
 }
 
 fstringFragment {
-  token_15
+  token_4
 }
 
 stringEscape {
-  token_16
+  token_5
 }
 
 fstringEscape {
-  token_17
+  token_6
 }
 
 FstringAccessor {
-  (Identifier { token_18 } | token_19 Number token_20)+
+  (Identifier { token_7 } | token_8 Number token_9)+
 }
 
 FstringConversion {
-  token_21 token_22
+  token_10 token_11
 }
 
 FstringAlign {
-  token_23
+  token_12
 }
 
 FstringSign {
-  token_24
+  token_13
 }
 
 FstringAlternate {
-  token_25
+  token_14
 }
 
 FstringWidth {
-  token_26
+  token_15
 }
 
 FstringGrouping {
-  token_27
+  token_16
 }
 
 FstringType {
-  token_28
+  token_17
 }
 
 FstringSpec {
-  token_29 FstringAlign? FstringSign? FstringAlternate? FstringWidth? FstringGrouping? FstringType?
+  token_18 FstringAlign? FstringSign? FstringAlternate? FstringWidth? FstringGrouping? FstringType?
 }
 
 FstringField {
   "{" Term FstringAccessor? FstringConversion? FstringSpec? "}"
+}
+
+ConstFstringField {
+  "{" constTerm FstringAccessor? FstringConversion? FstringSpec? "}"
 }
 
 constTerm {
@@ -95,6 +103,7 @@ constTerm {
   Supremum |
   Number |
   String |
+  Fstring { ConstFstring } |
   BinaryOperation { ConstBinaryOperation } |
   UnaryOperation { ConstUnaryOperation } |
   Abs { ConstAbs } |
@@ -104,19 +113,19 @@ constTerm {
 
 ConstBinaryOperation {
   /* precedence: left 1 */ (constTerm "^" constTerm) |
-  /* precedence: left 1 */ (constTerm "?" constTerm) |
-  /* precedence: left 1 */ (constTerm "&" constTerm) |
-  /* precedence: left 2 */ (constTerm "+" constTerm) |
-  /* precedence: left 2 */ (constTerm "-" constTerm) |
-  /* precedence: left 3 */ (constTerm "*" constTerm) |
-  /* precedence: left 3 */ (constTerm "/" constTerm) |
-  /* precedence: left 3 */ (constTerm "\\" constTerm) |
-  /* precedence: right 5 */ (constTerm "**" constTerm)
+  /* precedence: left 2 */ (constTerm "?" constTerm) |
+  /* precedence: left 3 */ (constTerm "&" constTerm) |
+  /* precedence: left 4 */ (constTerm "+" constTerm) |
+  /* precedence: left 4 */ (constTerm "-" constTerm) |
+  /* precedence: left 5 */ (constTerm "*" constTerm) |
+  /* precedence: left 5 */ (constTerm "/" constTerm) |
+  /* precedence: left 5 */ (constTerm "\\" constTerm) |
+  /* precedence: right 7 */ (constTerm "**" constTerm)
 }
 
 ConstUnaryOperation {
-  /* precedence: left 4 */ ("-" constTerm) |
-  /* precedence: left 4 */ ("~" constTerm)
+  /* precedence: left 6 */ ("-" constTerm) |
+  /* precedence: left 6 */ ("~" constTerm)
 }
 
 ConstAbs {
@@ -157,19 +166,19 @@ ConstTuple {
 BinaryOperation {
   /* precedence: left 0 */ (Term ".." Term) |
   /* precedence: left 1 */ (Term "^" Term) |
-  /* precedence: left 1 */ (Term "?" Term) |
-  /* precedence: left 1 */ (Term "&" Term) |
-  /* precedence: left 2 */ (Term "+" Term) |
-  /* precedence: left 2 */ (Term "-" Term) |
-  /* precedence: left 3 */ (Term "*" Term) |
-  /* precedence: left 3 */ (Term "/" Term) |
-  /* precedence: left 3 */ (Term "\\" Term) |
-  /* precedence: right 5 */ (Term "**" Term)
+  /* precedence: left 2 */ (Term "?" Term) |
+  /* precedence: left 3 */ (Term "&" Term) |
+  /* precedence: left 4 */ (Term "+" Term) |
+  /* precedence: left 4 */ (Term "-" Term) |
+  /* precedence: left 5 */ (Term "*" Term) |
+  /* precedence: left 5 */ (Term "/" Term) |
+  /* precedence: left 5 */ (Term "\\" Term) |
+  /* precedence: right 7 */ (Term "**" Term)
 }
 
 UnaryOperation {
-  /* precedence: left 4 */ ("-" Term) |
-  /* precedence: left 4 */ ("~" Term)
+  /* precedence: left 6 */ ("-" Term) |
+  /* precedence: left 6 */ ("~" Term)
 }
 
 Abs {
@@ -322,6 +331,14 @@ SimpleAtom {
   BooleanConstant
 }
 
+DefaultNegation {
+  kw<"not">
+}
+
+DoubleDefaultNegation {
+  kw<"not"> kw<"not">
+}
+
 LiteralSign {
   DefaultNegation |
   DoubleDefaultNegation
@@ -394,7 +411,8 @@ SortAggregate {
 }
 
 BodyLiteral {
-  LiteralSign? (SetAggregate | BodyAggregate | SortAggregate | TheoryAtom | SimpleAtom)
+  LiteralSign? (SetAggregate | BodyAggregate | TheoryAtom | SimpleAtom) |
+  SortAggregate
 }
 
 bodyLiteralSep {
@@ -455,7 +473,7 @@ Head {
 }
 
 Rule {
-  Head (":-" Body)? "."
+  Head (":-" Body?)? "."
 }
 
 IntegrityConstraint {
@@ -498,6 +516,11 @@ ShowTerm {
   "#show" Term colonBody
 }
 
+Boolean {
+  kw<"true"> |
+  kw<"false">
+}
+
 ShowSignature {
   "#show" Signature "." ("[" Boolean "]")?
 }
@@ -528,6 +551,14 @@ Script {
 
 Const {
   "#const" Identifier "=" constTerm "." ("[" ConstType "]")?
+}
+
+ProgramPart {
+  Identifier constArgPool?
+}
+
+Parts {
+  "#parts" (ProgramPart ("," ProgramPart)*)? "." ("[" ConstType "]")?
 }
 
 EdgePair {
@@ -571,17 +602,15 @@ TheoryAtomDefinition {
   "&" Identifier "/" Number Colon Identifier "," ("{" TheoryOperators { theoryOperatorsSep }? "}" "," Identifier ",")? TheoryAtomType
 }
 
-theoryDefinitions {
-  TheoryAtomDefinition (";" TheoryAtomDefinition)* |
-  TheoryTermDefinition (";" TheoryTermDefinition)* (";" TheoryAtomDefinition)*
+Theory {
+  "#theory" Identifier "{" (TheoryTermDefinition ";")* (TheoryTermDefinition | ";"? (TheoryAtomDefinition (";" TheoryAtomDefinition)*)?) "}" "."
 }
 
-Theory {
-  "#theory" Identifier "{" theoryDefinitions? "}" "."
+invalid {
+  unknownKeyword never
 }
 
 Statement {
-  DocComment |
   Rule |
   IntegrityConstraint |
   WeakConstraint |
@@ -596,6 +625,7 @@ Statement {
   ProjectSignature |
   ProjectAtom |
   Const |
+  Parts |
   Script |
   Include |
   Program |
@@ -603,105 +633,74 @@ Statement {
   Theory
 }
 
-@skip { LineComment | BlockComment | token_1 }
+kw<term> { @specialize[@name={term}]<Identifier, term> }
 
-@external tokens token from "./tokens" { EmptyPoolItemFirst, EmptyPoolItem, Colon, BlockComment, DocDesc, docTokenArgs, docTokenParen, docTokenMinus }
+@skip { LineComment | BlockComment | DocComment | token_1 }
+
+@external tokens token from "./tokens" { EmptyPoolItemFirst, EmptyPoolItem, Colon, BlockComment, DocDesc, docTokenArgs, docTokenParen, docTokenMinus, never, docStart, docWs }
 
 @tokens {
   token_1 {
     $[ \t\r\n]
   }
   LineComment {
-    "%" ![*\n\r] ![\n\r]* | "%"
-  }
-  token_2 {
-    $[ \t\n\r\r\n]*
-  }
-  token_3 {
-    $[ \t\n\r\r\n]*
-  }
-  token_4 {
-    $[ \t\n\r\r\n]*
-  }
-  token_5 {
-    $[ \t\n\r\r\n]*
+    "%" ![*\n\r] ![\n\r]* | "%" | "#!" ![\n\r]*
   }
   Identifier {
     $[_']* $[a-z] $[A-Za-z0-9_']*
   }
-  token_6 {
-    $[ \t\n\r\r\n]*
-  }
-  token_7 {
-    $[ \t\n\r\r\n]*
-  }
-  token_8 {
-    $[ \t\n\r\r\n]*
-  }
-  token_9 {
+  token_2 {
     $[_']* $[A-Z] $[A-Za-z0-9_']*
   }
-  token_10 {
-    $[ \t\n\r\r\n]*
-  }
-  token_11 {
-    $[ \t\n\r\r\n]*
-  }
-  token_12 {
-    $[ \t\n\r\r\n]*
-  }
-  token_13 {
-    $[ \t\n\r\r\n]*
-  }
-  token_14 /* precedence: 1 */ {
+  token_3 /* precedence: 1 */ {
     !["\\\x00]+
   }
-  token_15 /* precedence: 1 */ {
+  token_4 /* precedence: 1 */ {
     ![{}"\\\x00]+
   }
-  token_16 {
-    "\\\\" $[n"\\]
+  token_5 {
+    "\\\\" ($[ntr"\\] | "u\\{" $[0-9A-Fa-f] $[0-9A-Fa-f]? $[0-9A-Fa-f]? $[0-9A-Fa-f]? $[0-9A-Fa-f]? $[0-9A-Fa-f]?  "\\}")
   }
-  token_17 {
-    "\\\\" $[n"\\] | "\\{\\{" | "\\}\\}"
+  token_6 {
+    "\\\\" ($[ntr"\\] | "u\\{" $[0-9A-Fa-f] $[0-9A-Fa-f]? $[0-9A-Fa-f]? $[0-9A-Fa-f]? $[0-9A-Fa-f]? $[0-9A-Fa-f]?  "\\}") | "\\{\\{" | "\\}\\}"
   }
-  token_18 {
+  token_7 {
     $[.] $[a-z] $[A-Za-z0-9_]*
   }
-  token_19 {
+  token_8 {
     "\\["
   }
   Number {
-    "0" | ($[1-9] $[0-9]*) | token_30 | token_31 | token_32
+    "0" | $[1-9] $[0-9]* | $[1-9] $[0-9]? $[0-9]?  ("'" $[0-9] $[0-9] $[0-9] )+ | "0x" $[0-9A-Fa-f]+ | "0o" $[0-7]+ | "0b" $[01]+
   }
-  token_20 {
+  token_9 {
     "\\]"
   }
-  token_21 {
+  token_10 {
     "!"
   }
-  token_22 {
+  token_11 {
     $[rs]?
   }
-  token_23 {
+  token_12 /* precedence: 1 */ {
     ![\n\x00]? $[<>=^]
   }
-  token_24 {
+  token_13 {
     $[-+ ]
   }
-  token_25 {
+  token_14 {
     "#"
   }
-  token_26 {
-    ("0" | $[1-9] $[0-9]*)
+  token_15 {
+    $[0-9]+
   }
-  token_27 {
+  token_16 {
     $[,_]
   }
-  token_28 {
+  token_17 {
     $[bcdoxXns]
   }
-  token_29 {
+  token_18 {
     ":"
   }
   Supremum {
@@ -709,15 +708,6 @@ Statement {
   }
   Infimum {
     "#inf" | "#infimum"
-  }
-  token_30 {
-    "0x" ($[0-9A-Fa-f]+)
-  }
-  token_31 {
-    "0o" ($[1-7]+)
-  }
-  token_32 {
-    "0b" ($[0-1]+)
   }
   Anonymous {
     "_"
@@ -735,22 +725,13 @@ Statement {
     "#true" | "#false"
   }
   Relation {
-    ">" | "<" | ">=" | "<=" | "=" | "!=" | "<>"
-  }
-  DefaultNegation {
-    "not"
-  }
-  DoubleDefaultNegation {
-    "not" "not"
+    "=" | "==" | ">" | "<" | ">=" | "<=" | "!=" | "<>"
   }
   AggregateFunction {
     "#sum" | "#sum+" | "#min" | "#max" | "#count"
   }
   Show {
     "#show" "."
-  }
-  Boolean {
-    "true" | "false"
   }
   Code {
     (![#] | "#" ![e] ![#] | "#e" ![n] ![#] | "#en" ![d] ![#])*
@@ -769,5 +750,8 @@ Statement {
   }
   TheoryAtomType {
     "head" | "body" | "any" | "directive"
+  }
+  unknownKeyword {
+    "#" $[a-zA-Z0-9_]+
   }
 }

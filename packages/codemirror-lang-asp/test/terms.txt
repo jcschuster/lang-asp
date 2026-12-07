@@ -86,13 +86,13 @@ p(2**3**4).
 
 SourceFile(Rule(HeadAtom(Identifier,"(",BinaryOperation(Number,"**",BinaryOperation(Number,"**",Number)),")"),"."))
 
-# Unary minus binds tighter than power
+# Power binds tighter than unary minus
 
 p(-2**2, ~1).
 
 ==>
 
-SourceFile(Rule(HeadAtom(Identifier,"(",BinaryOperation(UnaryOperation("-",Number),"**",Number),",",UnaryOperation("~",Number),")"),"."))
+SourceFile(Rule(HeadAtom(Identifier,"(",UnaryOperation("-",BinaryOperation(Number,"**",Number)),",",UnaryOperation("~",Number),")"),"."))
 
 # Times, divide and modulo
 

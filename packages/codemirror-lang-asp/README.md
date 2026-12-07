@@ -14,24 +14,22 @@ new EditorView({extensions: [basicSetup, asp()], parent: document.body})
 
 ## What it parses
 
-The grammar targets clingo 5.8.2, with octal numbers as 5.8.3 reads them (`0o0` is
-valid). It was started from
-[tree-sitter-clingo](https://github.com/potassco/tree-sitter-clingo) v1.0.6 and also
-accepts the syntax that grammar has beyond clingo 5.8: f-strings, `#sort` aggregates,
-the projection `*`, `#show p/1. [true]`, and `_`, `(,)` and a guard without braces in
-theory atoms. Operator precedence follows clingo, which
-differs from tree-sitter-clingo for `^`, `?`, `&` and unary minus. Both versions are
-recorded in `package.json` under `clingo`.
-
-v1.0.6 is pinned because it is the latest tree-sitter-clingo release, and no tag targets
-clingo 5.8: every one has f-strings. Against v1.0.5 it adds `#sort` aggregates and
-parses `not not` as two tokens, so that any spacing between them works.
+The grammar parses what
+[tree-sitter-clingo](https://github.com/potassco/tree-sitter-clingo) v1.0.8 parses, with
+its operator precedence; where that grammar and clingo differ, it follows
+tree-sitter-clingo. That includes syntax clingo 5.8 rejects (f-strings, `#sort`
+aggregates, `#parts`, the projection `*`, `#show p/1. [true]`, digit grouping in numbers,
+the escapes `\t`, `\r` and `\u{...}`, `_` and `(,)` in theory terms, theory guards
+without braces) and programs clingo accepts that it rejects (a term definition after an
+atom definition in `#theory`, variables in `#const`, an unterminated block comment). The
+version is recorded in `package.json` under `clingo`, and a new release is followed when
+it comes out.
 
 What the tests check, and nothing more: every fixture in the repository's
-`fixtures/valid/` parses without error nodes here and is accepted by clingo's own parser;
-every input of tree-sitter-clingo's test corpus at v1.0.6 parses without error nodes; and
-the trees in `test/*.txt` are as written. No comparison with clingo's syntax trees is
-made, and invalid programs are not checked to be rejected.
+`fixtures/valid/` parses without error nodes; every input of tree-sitter-clingo's test
+corpus at v1.0.8 parses without error nodes, except those the corpus marks `:error`,
+which produce one; and the trees in `test/*.txt` are as written. No comparison with clingo's syntax trees is made, and no other invalid
+programs are checked to be rejected.
 
 `%*! ... *%` doc comments are parsed as block comments.
 

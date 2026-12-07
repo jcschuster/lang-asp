@@ -2,7 +2,7 @@ import type {NodePropSource} from "@lezer/common"
 import {styleTags, tags as t} from "@lezer/highlight"
 
 export const aspHighlighting: NodePropSource = styleTags({
-  "#const #defined #edge #end #external #heuristic #include #maximise #maximize #minimise #minimize #program #project #script #show #theory":
+  "#const #defined #edge #end #external #heuristic #include #maximise #maximize #minimise #minimize #parts #program #project #script #show #theory":
     t.keyword,
   "#count #sum #sum+ #min #max #sort": t.standard(t.function(t.variableName)),
   not: t.operatorKeyword,
@@ -18,7 +18,7 @@ export const aspHighlighting: NodePropSource = styleTags({
   'TheoryAtom/Identifier TheoryAtom/"&" TheoryAtomDefinition/"&"': t.macroName,
   "Theory/Identifier TheoryTermDefinition/Identifier TheoryAtomDefinition/Identifier": t.typeName,
   "Const/Identifier": t.definition(t.constant(t.variableName)),
-  "Program/Identifier": t.namespace,
+  "Program/Identifier ProgramPart/Identifier": t.namespace,
   "Script/Identifier": t.labelName,
   "Include/Identifier": t.special(t.string),
   Number: t.number,

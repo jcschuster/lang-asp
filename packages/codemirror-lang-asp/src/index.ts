@@ -17,7 +17,7 @@ import {parseMixed, type Parser, type SyntaxNode} from "@lezer/common"
 
 const statements =
   "Rule IntegrityConstraint WeakConstraint Show ShowTerm ShowSignature Defined Edge Heuristic " +
-  "ProjectSignature ProjectAtom Const Script Include Program External"
+  "ProjectSignature ProjectAtom Const Parts Script Include Program External"
 
 const braced =
   "SetAggregate BodyAggregate HeadAggregate SortAggregate TheoryAtom Minimize Maximize Theory " +

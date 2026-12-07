@@ -139,6 +139,15 @@ SourceFile(External("#external",SymbolicAtom(Identifier,"(",Variable,")"),":",Bo
 
 SourceFile(Const("#const",Identifier,"=",Number,"."),Const("#const",Identifier,"=",BinaryOperation(Function(Identifier),"*",Number),".","[",override,"]"))
 
+# Parts (beyond clingo 5.8)
+
+#parts.
+#parts a, b(1,"x"). [override]
+
+==>
+
+SourceFile(Parts("#parts","."),Parts("#parts",ProgramPart(Identifier),",",ProgramPart(Identifier,"(",Number,",",String("\"","\""),")"),".","[",override,"]"))
+
 # Include
 
 #include "file.lp".

@@ -24,12 +24,16 @@ describe("fixtures", () => {
 })
 
 // The inputs of tree-sitter-clingo's corpus, at the version spec/clingo/SOURCE records.
+// Those marked `:error` must produce an error node.
 describe("tree-sitter-clingo corpus", () => {
   const dir = path.join(root, "spec", "clingo", "corpus")
   for (const file of fs.readdirSync(dir).sort()) {
     const text = fs.readFileSync(path.join(dir, file), "utf8")
-    for (const [, name, input] of text.matchAll(/^=+\n(.*)\n(?::.*\n)*=+\n([\s\S]*?)\n-{3,}\n/gm)) {
-      it(`${file}: ${name}`, () => assert.deepStrictEqual(errors(input), []))
+    for (const [, name, attributes, input] of text.matchAll(/^=+\n(.*)\n((?::.*\n)*)=+\n([\s\S]*?)\n-{3,}\n/gm)) {
+      if (/^:error$/m.test(attributes))
+        it(`${file}: ${name} is rejected`, () => assert.notDeepStrictEqual(errors(input), []))
+      else
+        it(`${file}: ${name}`, () => assert.deepStrictEqual(errors(input), []))
     }
   }
 })
