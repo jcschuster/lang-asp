@@ -1,15 +1,12 @@
 @external propSource aspHighlighting from "./highlight"
 
-// clingo's input language. Derived by hand from gen/out/asp.imported.grammar (the
-// tree-sitter-clingo grammar, converted) and checked against clingo's own parser,
-// libgringo/src/input/nongroundgrammar.yy. Where the two differ, clingo decides; the
-// syntax tree-sitter-clingo adds beyond clingo 5.8 (f-strings, `#sort`, projection
-// `*`, `#show p/1. [true]`, `_` and `(,)` in theory terms, theory guards without
-// braces) is accepted too.
+// clingo's input language as tree-sitter-clingo parses it, at the release
+// spec/clingo/SOURCE records. Derived by hand from gen/out/asp.imported.grammar (that
+// grammar, converted); where it and clingo differ, tree-sitter-clingo decides.
 
 @precedence {
-  unary,
   pow @right,
+  unary,
   times @left,
   plus @left,
   and @left,
@@ -18,7 +15,7 @@
   interval @left
 }
 
-@top SourceFile { statement* }
+@top SourceFile { (statement | invalidDirective)* }
 
 statement[@isGroup=Statement] {
   Rule |
@@ -35,6 +32,7 @@ statement[@isGroup=Statement] {
   ProjectSignature |
   ProjectAtom |
   Const |
+  Parts |
   Script |
   Include |
   Program |
@@ -85,8 +83,14 @@ Heuristic { "#heuristic" SymbolicAtom colonBody "[" weight "," term "]" }
 External { "#external" SymbolicAtom colonBody ("[" term "]")? }
 
 Const {
-  "#const" Identifier "=" term "." ("[" (ext<"default"> | ext<"override">) "]")?
+  "#const" Identifier "=" constTerm "." ("[" (ext<"default"> | ext<"override">) "]")?
 }
+
+Parts {
+  "#parts" (ProgramPart ("," ProgramPart)*)? "." ("[" (ext<"default"> | ext<"override">) "]")?
+}
+
+ProgramPart { Identifier constArguments? }
 
 Include { "#include" (String | "<" Identifier ">") "." }
 
@@ -95,6 +99,11 @@ Program { "#program" Identifier ("(" (Identifier ("," Identifier)*)? ")")? "." }
 Script { "#script" "(" Identifier ")" Code? "#end" "." }
 
 colonBody { (":" Body?)? "." }
+
+// An unknown directive such as `#showa`, which would otherwise read as `#show a`.
+// `never` matches nothing, so this always ends in an error, as does a `\` that starts
+// no escape in a string.
+invalidDirective { unknownDirective never }
 
 // Heads and bodies
 
@@ -126,9 +135,9 @@ bodyLiteral {
   sign? (
     SetAggregate<SymbolicAtom> |
     BodyAggregate |
-    SortAggregate |
     TheoryAtom
-  )
+  ) |
+  SortAggregate
 }
 
 ConditionalLiteral<atom> { literal<atom> ":" Condition? }
@@ -186,7 +195,7 @@ AggregateFunction {
 term[@isGroup=Term] {
   Number |
   String |
-  FString |
+  FString<term> |
   Variable |
   Anonymous |
   Infimum |
@@ -195,23 +204,25 @@ term[@isGroup=Term] {
   ExternalFunction |
   Tuple |
   Abs |
-  BinaryOperation |
-  UnaryOperation
+  Interval |
+  BinaryOperation<term> |
+  UnaryOperation<term>
 }
 
 terms { term ("," term)* }
 
-BinaryOperation {
-  term !interval ".." term |
-  term !xor "^" term |
-  term !question "?" term |
-  term !and "&" term |
-  term !plus ("+" | "-") term |
-  term !times ("*" | "/" | "\\") term |
-  term !pow "**" term
+Interval[@name=BinaryOperation] { term !interval ".." term }
+
+BinaryOperation<t> {
+  t !xor "^" t |
+  t !question "?" t |
+  t !and "&" t |
+  t !plus ("+" | "-") t |
+  t !times ("*" | "/" | "\\") t |
+  t !pow "**" t
 }
 
-UnaryOperation { !unary ("-" | "~") term }
+UnaryOperation<t> { !unary ("-" | "~") t }
 
 Abs { "|" term (";" term)* "|" }
 
@@ -229,7 +240,30 @@ Tuple { "(" tupleItem (";" tupleItem)* ")" }
 
 tupleItem { (termOrProjection ("," termOrProjection)* ","?)? | "," }
 
-FStringField { fieldStart term FStringFormat? "}" }
+FStringField<t> { fieldStart t FStringFormat? "}" }
+
+// The terms of `#const` and `#parts`: no variables, pools, intervals or external
+// functions.
+constTerm[@isGroup=Term] {
+  Number |
+  String |
+  FString<constTerm> |
+  Infimum |
+  Supremum |
+  ConstFunction |
+  ConstTuple |
+  ConstAbs |
+  BinaryOperation<constTerm> |
+  UnaryOperation<constTerm>
+}
+
+constArguments { "(" (constTerm ("," constTerm)*)? ")" }
+
+ConstFunction[@name=Function] { Identifier constArguments? }
+
+ConstTuple[@name=Tuple] { "(" ("," | constTerm ("," constTerm)* ","?)? ")" }
+
+ConstAbs[@name=Abs] { "|" constTerm "|" }
 
 // Theory atoms
 
@@ -269,11 +303,13 @@ TheorySet { "{" theoryTerms? "}" }
 
 // Theory definitions
 
+// Term definitions come before atom definitions.
 Theory {
-  "#theory" Identifier "{" (theoryDefinition (";" theoryDefinition)*)? "}" "."
+  "#theory" Identifier "{"
+  (TheoryTermDefinition ";")*
+  (TheoryTermDefinition | ";"? (TheoryAtomDefinition (";" TheoryAtomDefinition)*)?)
+  "}" "."
 }
-
-theoryDefinition { TheoryTermDefinition | TheoryAtomDefinition }
 
 TheoryTermDefinition {
   Identifier "{" (TheoryOperatorDefinition (";" TheoryOperatorDefinition)*)? "}"
@@ -298,31 +334,40 @@ ext<term> { @extend[@name={term}]<Identifier, term> }
 @skip { space | LineComment | BlockComment }
 
 @skip {} {
-  String { '"' (stringContent | Escape)* stringEnd }
+  String { '"' (stringContent | Escape | invalidEscape never)* stringEnd }
 
-  FString { 'f"' (fstringContent | fstringEscape | FStringField)* fstringEnd }
+  FString<t> { 'f"' (fstringContent | fstringEscape | FStringField<t> | fstringInvalid never)* fstringEnd }
 }
 
 @local tokens {
   stringEnd[@name='"'] { '"' }
-  Escape { "\\" $[n"\\] }
+  Escape { escape }
+  invalidEscape { "\\" }
+  @precedence { Escape, invalidEscape }
   @else stringContent
 }
 
 @local tokens {
   fstringEnd[@name='"'] { '"' }
-  fstringEscape[@name=Escape] { "\\" $[n"\\] | "{{" | "}}" }
+  fstringEscape[@name=Escape] { escape | "{{" | "}}" }
   fieldStart[@name="{"] { "{" }
-  @precedence { fstringEscape, fieldStart }
+  fstringInvalid { "\\" | "}" }
+  @precedence { fstringEscape, fieldStart, fstringInvalid }
   @else fstringContent
 }
 
 @external tokens code from "./tokens" { Code }
 
+@external tokens directive from "./tokens" { unknownDirective, never }
+
 @external tokens blockComment from "./tokens" { BlockComment }
 
 @tokens {
   space { $[ \t\r\n]+ }
+
+  escape { "\\" ($[ntr"\\] | "u{" hex hex? hex? hex? hex? hex? "}") }
+
+  hex { $[0-9A-Fa-f] }
 
   LineComment { "%" (![*\n] ![\n]*)? | "#!" ![\n]* }
 
@@ -332,7 +377,10 @@ ext<term> { @extend[@name={term}]<Identifier, term> }
 
   Anonymous { "_" }
 
-  Number { "0" | $[1-9] $[0-9]* | "0x" $[0-9A-Fa-f]+ | "0o" $[0-7]+ | "0b" $[01]+ }
+  Number {
+    "0" | $[1-9] $[0-9]* | $[1-9] $[0-9]? $[0-9]? ("'" $[0-9] $[0-9] $[0-9])+ |
+    "0x" $[0-9A-Fa-f]+ | "0o" $[0-7]+ | "0b" $[01]+
+  }
 
   Infimum { "#inf" | "#infimum" }
 
@@ -358,7 +406,7 @@ ext<term> { @extend[@name={term}]<Identifier, term> }
   '"' 'f"'
 
   "#const" "#count" "#defined" "#edge" "#end" "#external" "#false" "#heuristic"
-  "#include" "#max" "#maximise" "#maximize" "#min" "#minimise" "#minimize" "#program"
+  "#include" "#max" "#maximise" "#maximize" "#min" "#minimise" "#minimize" "#parts" "#program"
   "#project" "#script" "#show" "#sort" "#sum" "#sum+" "#theory" "#true"
 
   "(" ")" "[" "]" "{" "}"

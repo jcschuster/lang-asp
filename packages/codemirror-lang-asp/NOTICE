@@ -3,8 +3,8 @@ lang-asp is licensed under the MIT licence in LICENSE.
 The Lezer grammar (src/asp.grammar) and its external tokenizers (src/tokens.js) are
 written by hand, starting from tree-sitter-clingo,
 https://github.com/potassco/tree-sitter-clingo, whose grammar.json, scanner.c and test
-corpus spec/clingo/ vendors at the version spec/clingo/SOURCE records. Where the two
-differ, the grammar follows clingo's own parser, https://github.com/potassco/clingo.
+corpus spec/clingo/ vendors at the version spec/clingo/SOURCE records. The grammar
+parses what that version parses.
 tree-sitter-clingo is distributed under this licence:
 
     MIT License

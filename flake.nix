@@ -15,8 +15,6 @@
           packages = [
             pkgs.nodejs_26
             pkgs.pnpm
-            # clingo with its Python module, for gen/clingo-parse.py
-            (pkgs.python3.withPackages (ps: [ ps.clingo ]))
           ];
         };
       });

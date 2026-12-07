@@ -35,10 +35,9 @@ SourceFile(BlockComment,Rule(HeadAtom(Identifier),"."))
 
 SourceFile(BlockComment,Rule(HeadAtom(Identifier),"."))
 
-# Line comment inside block comment
+# Line comment inside block comment ends with the block comment
 
-%* a % *% still inside
-*% p.
+%* a % *% p.
 
 ==>
 

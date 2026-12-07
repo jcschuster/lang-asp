@@ -67,7 +67,7 @@ describe("highlighting", () => {
     SetAggregateElement HeadAggregate AggregateFunction HeadAggregateElement TheoryAtom TheoryElement TheoryFunction
     TheoryTuple TheoryList TheorySet Body BodyAggregate BodyAggregateElement SortAggregate IntegrityConstraint
     WeakConstraint Minimize OptimizeElement Maximize Show ShowTerm ShowSignature Signature Defined Edge Heuristic
-    ProjectSignature ProjectAtom Const Script Include Program External Theory TheoryTermDefinition
+    ProjectSignature ProjectAtom Const Parts ProgramPart Script Include Program External Theory TheoryTermDefinition
     TheoryOperatorDefinition TheoryAtomDefinition`.split(/\s+/))
 
   it("tags every node that is not listed as untagged", () => {

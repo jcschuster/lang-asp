@@ -29,7 +29,6 @@ check "generated files are current" bash -c \
   'before=$(mktemp -d) && cp -r spec gen/out packages/codemirror-lang-asp/src "$before" && pnpm generate &&
    diff -r "$before/spec" spec && diff -r "$before/out" gen/out && diff -r "$before/src" packages/codemirror-lang-asp/src'
 check "drift against tree-sitter-clingo" pnpm drift
-check "clingo accepts the fixtures" python3 gen/clingo-parse.py fixtures/valid/*.lp
 check "pnpm build" pnpm build
 check "pnpm test" pnpm test
 
