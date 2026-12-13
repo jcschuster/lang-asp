@@ -1,13 +1,13 @@
 url: https://github.com/potassco/tree-sitter-clingo
-tag: v1.0.8
-commit: 989a25d29faf726639b82f70497f15d46cb4b4a5
-date: 2026-12-06
+tag: v1.0.9
+commit: eb9173f8f10887257fb7e614663c8e1fd6ff43e5
+date: 2026-12-13
 sha256:
   b17ad51f1d4b7937c6fc4f4260b4f6ff3d49f95d9e4757cdcedcf5be4623f5d3  LICENSE
-  e9ee30a36075b5ef5a54b6f5f9bb3088d44385cd7cd44ae229a47d0d5c0abf95  src/grammar.json
-  6060c067a1ad8bfe7be7106335a6cb7ce8a9f7d9a21f1e852a44d5eea277f548  src/scanner.c
-  c00cc4cd63f415f3b3c2d949b01ade851b4ff989526ce54514520fab945cc936  test/corpus/body.txt
+  0fdfca4564345f82f0acd3cd1098caab58fefd3287fcb05be3b01ce4eab63391  src/grammar.json
+  48352608c453bc7930cc826e6e88fb2b84213774dd580d371d81f853fb32790c  src/scanner.c
+  61df347b6e2f15f5bdee243207558ddf317c4b4c90803c5d3d82a13daddf764a  test/corpus/body.txt
   818bb9e840ece4ec6873de9b8ac48edaf812f932ed0e39fdfaba49459171aa77  test/corpus/head.txt
-  32bfa0f9ca09f42ba774b0dca6d749cdd4bc473d2b6922bf2ca6b9a298dda0a6  test/corpus/statements.txt
+  c5fa5256d25002ce8533f845025f74c5c220b35488f3d1b48474f8e216e16d8f  test/corpus/statements.txt
   f23d51a0bfedf02f8118f6957c0454785c8242a1d6015980df2e9ec04aa4bbc3  test/corpus/terms.txt
-  036007e2665a35b7bb7ca312bd0e76ed12342c495047224714d084c81ece9721  test/corpus/theory.txt
+  889147e5994d545ac2be5c91101054071ad2c2c510544a21829c73475eb5e867  test/corpus/theory.txt
