@@ -376,9 +376,13 @@ SetAggregate {
   Lower? "{" SetAggregateElements? "}" Upper?
 }
 
+theoryCondition {
+  theoryColon Condition?
+}
+
 TheoryElement {
-  TheoryTerms condition? |
-  condition
+  TheoryTerms theoryCondition? |
+  theoryCondition
 }
 
 TheoryElements {
@@ -602,8 +606,13 @@ TheoryAtomDefinition {
   "&" Identifier "/" Number Colon Identifier "," ("{" TheoryOperators { theoryOperatorsSep }? "}" "," Identifier ",")? TheoryAtomType
 }
 
+theoryDefinition {
+  TheoryTermDefinition |
+  TheoryAtomDefinition
+}
+
 Theory {
-  "#theory" Identifier "{" (TheoryTermDefinition ";")* (TheoryTermDefinition | ";"? (TheoryAtomDefinition (";" TheoryAtomDefinition)*)?) "}" "."
+  "#theory" Identifier "{" (theoryDefinition (";" theoryDefinition)*)? "}" "."
 }
 
 invalid {
@@ -637,7 +646,7 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
 
 @skip { LineComment | BlockComment | DocComment | token_1 }
 
-@external tokens token from "./tokens" { EmptyPoolItemFirst, EmptyPoolItem, Colon, BlockComment, DocDesc, docTokenArgs, docTokenParen, docTokenMinus, never, docStart, docWs }
+@external tokens token from "./tokens" { EmptyPoolItemFirst, EmptyPoolItem, Colon, BlockComment, DocDesc, docTokenArgs, docTokenParen, docTokenMinus, never, docStart, docWs, theoryColon }
 
 @tokens {
   token_1 {
@@ -719,7 +728,7 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
     "*"
   }
   TheoryOperator {
-    $[/!<=>+\-*\\?&@|~\^] | $[/!<=>+\-*\\?&@|;~\^\.] $[/!<=>+\-*\\?&@|:;~\^\.]+ | ":" $[/!<=>+*\\?&@|:;~\^\.] | ":" $[/!<=>+\-*\\?&@|:;~\^\.] $[/!<=>+\-*\\?&@|:;~\^\.] $[/!<=>+\-*\\?&@|:;~\^\.]*
+    $[/!<=>+\-*\\?&@|~\^] | $[/!<=>+\-*\\?&@|;~\^\.] $[/!<=>+\-*\\?&@|:;~\^\.]+ | ":" $[/!<=>+*\\?&@|:;~\^\.] | ":" $[/!<=>+\-*\\?&@|:;~\^\.] $[/!<=>+\-*\\?&@|:;~\^\.]+
   }
   BooleanConstant {
     "#true" | "#false"

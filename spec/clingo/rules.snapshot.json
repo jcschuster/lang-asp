@@ -24,6 +24,8 @@
     "_terms_or_projection",
     "_terms_trail",
     "_theory_arguments",
+    "_theory_condition",
+    "_theory_definition",
     "_theory_operator",
     "_theory_operator_arity_binary",
     "_theory_operators_sep",
@@ -254,7 +256,7 @@
     "0x[0-9A-Fa-f]+",
     ":",
     ":[/!<=>+*\\\\?&@|:;~\\^\\.]",
-    ":[/!<=>+\\-*\\\\?&@|:;~\\^\\.]{2,}",
+    ":[/!<=>+\\-*\\\\?&@|:;~\\^\\.][/!<=>+\\-*\\\\?&@|:;~\\^\\.]+",
     "[,_]",
     "[-+ ]",
     "[.][a-z][A-Za-z0-9_]*",
@@ -287,7 +289,8 @@
     "_doc_token_minus",
     "_never",
     "_doc_start",
-    "_doc_ws"
+    "_doc_ws",
+    "_theory_colon"
   ],
   "precedences": [
     {

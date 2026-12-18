@@ -15,19 +15,18 @@ new EditorView({extensions: [basicSetup, asp()], parent: document.body})
 ## What it parses
 
 The grammar parses what
-[tree-sitter-clingo](https://github.com/potassco/tree-sitter-clingo) v1.0.8 parses, with
+[tree-sitter-clingo](https://github.com/potassco/tree-sitter-clingo) v1.0.9 parses, with
 its operator precedence; where that grammar and clingo differ, it follows
 tree-sitter-clingo. That includes syntax clingo 5.8 rejects (f-strings, `#sort`
 aggregates, `#parts`, the projection `*`, `#show p/1. [true]`, digit grouping in numbers,
 the escapes `\t`, `\r` and `\u{...}`, `_` and `(,)` in theory terms, theory guards
-without braces) and programs clingo accepts that it rejects (a term definition after an
-atom definition in `#theory`, variables in `#const`, an unterminated block comment). The
-version is recorded in `package.json` under `clingo`, and a new release is followed when
-it comes out.
+without braces) and programs clingo accepts that it rejects (variables in `#const`, an
+unterminated block comment). The version is recorded in `package.json` under `clingo`,
+and a new release is followed when it comes out.
 
 What the tests check, and nothing more: every fixture in the repository's
 `fixtures/valid/` parses without error nodes; every input of tree-sitter-clingo's test
-corpus at v1.0.8 parses without error nodes, except those the corpus marks `:error`,
+corpus at v1.0.9 parses without error nodes, except those the corpus marks `:error`,
 which produce one; and the trees in `test/*.txt` are as written. No comparison with clingo's syntax trees is made, and no other invalid
 programs are checked to be rejected.
 

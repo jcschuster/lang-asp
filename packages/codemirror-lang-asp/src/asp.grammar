@@ -303,13 +303,13 @@ TheorySet { "{" theoryTerms? "}" }
 
 // Theory definitions
 
-// Term definitions come before atom definitions.
 Theory {
   "#theory" Identifier "{"
-  (TheoryTermDefinition ";")*
-  (TheoryTermDefinition | ";"? (TheoryAtomDefinition (";" TheoryAtomDefinition)*)?)
+  (theoryDefinition (";" theoryDefinition)*)?
   "}" "."
 }
+
+theoryDefinition { TheoryTermDefinition | TheoryAtomDefinition }
 
 TheoryTermDefinition {
   Identifier "{" (TheoryOperatorDefinition (";" TheoryOperatorDefinition)*)? "}"
